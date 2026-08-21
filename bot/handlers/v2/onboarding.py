@@ -50,7 +50,7 @@ async def radar_entry(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
         await show_menu(update, context)
         return ConversationHandler.END
     greeting = (
-        "\U0001f44b <b>Добро пожаловать в FreelanceRadar!</b>\n"
+        f"{E.CLAP} <b>Добро пожаловать в FreelanceRadar!</b>\n"
         f"{E.GIFT} Первые {tariffs.TRIAL_DAYS} дней — бесплатно и без карты, "
         f"дальше {tariffs.PRIMARY_PRICE_RUB} \u20bd/мес.\n"
         "Настройка займёт минуту — 3 вопроса.\n\n"

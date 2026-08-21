@@ -5,7 +5,6 @@ dead-end message. The dashboard shows live state (subscription, sources,
 portfolio, CRM) instead of a static button grid, because the most common
 question after opening the bot is "работает ли радар прямо сейчас?".
 """
-
 from typing import List, Tuple
 
 from sqlalchemy import func, select
@@ -15,7 +14,7 @@ from telegram.ext import BaseHandler, CallbackQueryHandler, CommandHandler, Cont
 
 from bot.handlers.v2.common import get_or_create_user
 from core import crm, tariffs
-from emoji_config import E, P, primary_button, success_button
+from emoji_config import E, P, neutral_button, primary_button, success_button
 from core.db import get_session_factory
 from core.models import (
     ConnectionStatus,
@@ -50,9 +49,7 @@ HELP_TEXT = (
 )
 
 
-def main_menu_keyboard(
-    onboarded: bool = True, *, broadcast_admin: bool = False
-) -> InlineKeyboardMarkup:
+def main_menu_keyboard(onboarded: bool = True) -> InlineKeyboardMarkup:
     """The V2 dashboard menu."""
     rows: List[List[InlineKeyboardButton]] = []
     if not onboarded:
@@ -74,19 +71,10 @@ def main_menu_keyboard(
             primary_button("Подписка", icon=P.STAR, callback_data="v2sub:info"),
         ],
         [
-            primary_button("Обновить", icon=P.RELOAD, callback_data="v2:menu"),
-            primary_button("Помощь", icon=P.HELP, callback_data="v2:help"),
+            neutral_button("Обновить", icon=P.RELOAD, callback_data="v2:menu"),
+            neutral_button("Помощь", icon=P.HELP, callback_data="v2:help"),
         ],
     ]
-    if broadcast_admin:
-        rows.insert(
-            -1,
-            [
-                primary_button(
-                    "Рассылка", icon=P.MEGAPHONE, callback_data="bcast_send_start"
-                )
-            ],
-        )
     return InlineKeyboardMarkup(rows)
 
 
@@ -104,7 +92,9 @@ async def _dashboard_stats(
     ).scalar_one()
     portfolio = (
         await session.execute(
-            select(func.count(PortfolioItem.id)).where(PortfolioItem.user_id == user.id)
+            select(func.count(PortfolioItem.id)).where(
+                PortfolioItem.user_id == user.id
+            )
         )
     ).scalar_one()
     clients = await crm.count_active_clients(session, user.id)
@@ -189,12 +179,7 @@ async def show_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         stats = await _dashboard_stats(session, user)
         await session.commit()
         text = dashboard_text(user, *stats)
-        from config import OWNER_CHAT_ID
-
-        keyboard = main_menu_keyboard(
-            onboarded=user.target_hourly_rate is not None,
-            broadcast_admin=update.effective_user.id == OWNER_CHAT_ID,
-        )
+        keyboard = main_menu_keyboard(onboarded=user.target_hourly_rate is not None)
 
     if update.callback_query is not None:
         await update.callback_query.answer()
@@ -206,13 +191,17 @@ async def show_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             pass
         return
     if update.message is not None:
-        await update.message.reply_text(text, parse_mode="HTML", reply_markup=keyboard)
+        await update.message.reply_text(
+            text, parse_mode="HTML", reply_markup=keyboard
+        )
 
 
 async def show_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Help screen with a way back to the menu."""
     keyboard = InlineKeyboardMarkup(
-        [[primary_button("В меню", icon=P.BACK, callback_data="v2:menu")]]
+        [
+            [neutral_button("В меню", icon=P.BACK, callback_data="v2:menu")]
+        ]
     )
     if update.callback_query is not None:
         await update.callback_query.answer()

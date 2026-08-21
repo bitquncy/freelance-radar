@@ -265,6 +265,7 @@ class P:
     CALENDAR_ALT = "🗓"
     PHONE = "📞"
     MOBILE = "📱"
+    TELEGRAM = "✈️"
     PALETTE = "🎨"
     # Легаси-мониторинг и форматтеры
     PACKAGE = "📦"

@@ -16,7 +16,7 @@ from telegram.ext import (
 from bot.handlers.v2.common import esc, get_or_create_user, pending
 from core.db import get_session_factory
 from core.models import PortfolioItem
-from emoji_config import E, P, danger_button, primary_button, success_button
+from emoji_config import E, P, danger_button, neutral_button, success_button
 
 P_TITLE, P_DESC, P_TAGS = range(3)
 
@@ -33,7 +33,7 @@ def _portfolio_keyboard(items: List[PortfolioItem]) -> InlineKeyboardMarkup:
     rows.append(
         [success_button("Добавить кейс", icon=P.PLUS, callback_data="v2pf:add")]
     )
-    rows.append([primary_button("В меню", icon=P.BACK, callback_data="v2:menu")])
+    rows.append([neutral_button("В меню", icon=P.BACK, callback_data="v2:menu")])
     return InlineKeyboardMarkup(rows)
 
 
