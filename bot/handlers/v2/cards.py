@@ -19,7 +19,7 @@ from emoji_config import (
     P,
     danger_button,
     emoji,
-    primary_button,
+    neutral_button,
     success_button,
 )
 
@@ -89,7 +89,7 @@ def project_card(project: Project, analysis: Optional[ProjectAnalysis]) -> str:
                 )
         if analysis.client_red_flags:
             flags = ", ".join(esc(f) for f in analysis.client_red_flags[:3])
-            lines.append(f"\U0001f6a9 Красные флаги: {flags}")
+            lines.append(f"{E.FLAG} Красные флаги: {flags}")
         if analysis.summary:
             lines.append(f"{E.NOTE} {esc(analysis.summary[:200])}")
     # Only http(s) links: a scraped URL with an exotic scheme would make
@@ -107,14 +107,14 @@ def project_card_keyboard(project_id: int) -> InlineKeyboardMarkup:
                 success_button(
                     "Отклик", icon=P.WRITING, callback_data=f"v2p:gen:{project_id}"
                 ),
-                primary_button(
+                neutral_button(
                     "Кейсы под заказ",
                     icon=P.PUZZLE,
                     callback_data=f"v2p:cases:{project_id}",
                 ),
             ],
             [
-                primary_button(
+                neutral_button(
                     "Скрыть", icon=P.HIDE, callback_data=f"v2p:hide:{project_id}"
                 )
             ],
@@ -150,7 +150,7 @@ def proposal_keyboard(proposal_id: int, ai_enabled: bool) -> InlineKeyboardMarku
             success_button(
                 "Отправлено", icon=P.OUTBOX, callback_data=f"v2p:send:{proposal_id}"
             ),
-            primary_button(
+            neutral_button(
                 "Редактировать",
                 icon=P.EDIT,
                 callback_data=f"v2p:edit:{proposal_id}",
@@ -160,7 +160,7 @@ def proposal_keyboard(proposal_id: int, ai_enabled: bool) -> InlineKeyboardMarku
     if ai_enabled:
         rows.append(
             [
-                primary_button(
+                neutral_button(
                     "Ещё вариант",
                     icon=P.REPEAT,
                     callback_data=f"v2p:regen:{proposal_id}",
@@ -190,7 +190,7 @@ def reminder_keyboard(reminder_id: int, client_id: int) -> InlineKeyboardMarkup:
                     icon=P.WRITING,
                     callback_data=f"v2r:write:{reminder_id}:{client_id}",
                 ),
-                primary_button(
+                neutral_button(
                     "Отложить на сутки",
                     icon=P.HOURGLASS,
                     callback_data=f"v2r:snooze:{reminder_id}",
@@ -228,7 +228,7 @@ def client_keyboard(client: Client) -> InlineKeyboardMarkup:
             callback_data=f"v2c:stage:{client.id}:{stage.value}",
         )
         if stage is PipelineStage.LOST
-        else primary_button(
+        else neutral_button(
             STAGE_TITLES[stage],
             icon=STAGE_EMOJI[stage],
             callback_data=f"v2c:stage:{client.id}:{stage.value}",
@@ -239,10 +239,10 @@ def client_keyboard(client: Client) -> InlineKeyboardMarkup:
         rows.append(stage_row)
     rows.append(
         [
-            primary_button(
+            neutral_button(
                 "Заметка", icon=P.NOTE, callback_data=f"v2c:note:{client.id}"
             ),
-            primary_button("К списку", icon=P.BACK, callback_data="v2c:list"),
+            neutral_button("К списку", icon=P.BACK, callback_data="v2c:list"),
         ]
     )
     return InlineKeyboardMarkup(rows)

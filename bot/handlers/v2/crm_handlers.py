@@ -15,7 +15,7 @@ from bot.handlers.v2.common import get_or_create_user, pending
 from core import crm
 from core.db import get_session_factory
 from core.models import Client, Interaction, PipelineStage, Reminder
-from emoji_config import E, P, inline_button, primary_button
+from emoji_config import E, P, inline_button, neutral_button
 
 
 def _list_keyboard(clients: List[Client]) -> InlineKeyboardMarkup:
@@ -30,7 +30,7 @@ def _list_keyboard(clients: List[Client]) -> InlineKeyboardMarkup:
         for c in clients[:20]
     ]
     # Always offer a way back — an empty CRM must not be a dead-end screen.
-    rows.append([primary_button("В меню", icon=P.BACK, callback_data="v2:menu")])
+    rows.append([neutral_button("В меню", icon=P.BACK, callback_data="v2:menu")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -166,7 +166,7 @@ async def apply_client_note(
             session, client, crm.InteractionType.NOTE, note, touch_contact=False
         )
         await session.commit()
-    await update.message.reply_text("Заметка сохранена \U0001f4dd")
+    await update.message.reply_text(f"{P.CHECK} Заметка сохранена.")
 
 
 async def reminder_snooze(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -237,7 +237,7 @@ async def reminder_write(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     await query.answer()
     await query.edit_message_text(
         client_card(client, events)
-        + "\n\n✍️ <i>Самое время написать клиенту — контакты в заметках карточки.</i>",
+        + f"\n\n{E.WRITING} <i>Самое время написать клиенту — контакты в заметках карточки.</i>",
         parse_mode="HTML",
         reply_markup=client_keyboard(client),
     )

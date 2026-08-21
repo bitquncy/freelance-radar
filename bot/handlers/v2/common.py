@@ -11,7 +11,7 @@ from telegram.ext import ContextTypes
 
 from core import tariffs
 from core.models import SubscriptionTier, User
-from emoji_config import E, P, primary_button, success_button
+from emoji_config import E, P, neutral_button, success_button
 
 TIER_TITLES = {
     SubscriptionTier.TRIAL: "Пробный период",
@@ -51,7 +51,7 @@ def paywall_keyboard() -> InlineKeyboardMarkup:
                 )
             ],
             [
-                primary_button(
+                neutral_button(
                     "Что входит", icon=P.INFO, callback_data="v2sub:info"
                 )
             ],

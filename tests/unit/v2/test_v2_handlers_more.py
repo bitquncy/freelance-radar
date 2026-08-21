@@ -436,6 +436,24 @@ class TestSourceGuards:
             )
         assert rows == []
 
+    async def test_blank_channel_username_does_not_crash(
+        self, session_factory, user
+    ) -> None:
+        """Whitespace-only input is rejected gracefully, not IndexError."""
+        from bot.handlers.v2.sources import add_channel_from_text
+
+        update = make_update(text="   ")
+        context = make_context()
+        context.user_data["v2_add_channel"] = True
+        await add_channel_from_text(update, context, "   ")
+        reply = update.message.reply_text.await_args.args[0]
+        assert "username канала" in reply
+        async with session_factory() as check:
+            rows = (
+                (await check.execute(select(ExchangeConnection))).scalars().all()
+            )
+        assert rows == []
+
 
 class TestCrmGuards:
     async def test_stage_unknown_client(self, session_factory, user) -> None:

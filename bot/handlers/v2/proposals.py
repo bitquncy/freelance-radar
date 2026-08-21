@@ -535,7 +535,7 @@ async def proposal_cases(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             except (GuardrailError, LLMError) as exc:
                 logger.warning("v2.intro_failed", error=str(exc))
         await query.answer()
-        lines = ["\U0001f9e9 <b>Кейсы под этот заказ</b>"]
+        lines = [f"{E.PUZZLE} <b>Кейсы под этот заказ</b>"]
         if intro:
             lines.append(f"<i>{esc(intro)}</i>")
         for case in cases:

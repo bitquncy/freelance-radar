@@ -1,5 +1,4 @@
 """Source connections management (§3.1) with tariff limits (§7)."""
-
 from typing import List
 
 from sqlalchemy import select
@@ -10,7 +9,7 @@ from telegram.ext import BaseHandler, CallbackQueryHandler, ContextTypes
 
 from bot.handlers.v2.common import esc, get_or_create_user, pending
 from core import tariffs
-from emoji_config import BTN_MUTED, E, P, danger_button, primary_button, success_button
+from emoji_config import BTN_MUTED, E, P, danger_button, neutral_button, success_button
 from core.models import ConnectionStatus, ExchangeConnection, Platform, User
 from core.db import get_session_factory
 
@@ -32,7 +31,7 @@ def _sources_keyboard(connections: List[ExchangeConnection]) -> InlineKeyboardMa
         state = P.GREEN if connection.status is ConnectionStatus.ACTIVE else BTN_MUTED
         rows.append(
             [
-                primary_button(
+                neutral_button(
                     f"{state} {title}",
                     icon=P.RADAR,
                     callback_data=f"v2s:toggle:{connection.id}",
@@ -49,7 +48,7 @@ def _sources_keyboard(connections: List[ExchangeConnection]) -> InlineKeyboardMa
             success_button("TG-канал", icon=P.PLUS, callback_data="v2s:add:tg"),
         ]
     )
-    rows.append([primary_button("В меню", icon=P.BACK, callback_data="v2:menu")])
+    rows.append([neutral_button("В меню", icon=P.BACK, callback_data="v2:menu")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -70,7 +69,7 @@ async def sources_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     text = (
         f"{E.RADAR} <b>Источники</b>\n"
         "Радар мониторит подключённые источники и присылает новые заказы "
-        f"со скорингом.\n\n{E.GREEN} — сканируется, ⚪ — на паузе."
+        f"со скорингом.\n\n{E.GREEN} — сканируется, {E.PAUSE} — на паузе."
         if connections
         else (
             f"{E.RADAR} <b>Источники</b>\n"
@@ -103,7 +102,9 @@ async def source_add(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         user, _ = await get_or_create_user(session, update.effective_user)
         tier = tariffs.effective_tier(user)
         connections = await _load_connections(session, user.id)
-        exchanges = sum(1 for c in connections if c.platform is not Platform.TG_CHANNEL)
+        exchanges = sum(
+            1 for c in connections if c.platform is not Platform.TG_CHANNEL
+        )
         channels = sum(1 for c in connections if c.platform is Platform.TG_CHANNEL)
 
         if kind == "tg":
@@ -136,7 +137,9 @@ async def source_add(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         # traceback (same pattern as collector/CRM/user creation).
         try:
             async with session.begin_nested():
-                session.add(ExchangeConnection(user_id=user.id, platform=platform))
+                session.add(
+                    ExchangeConnection(user_id=user.id, platform=platform)
+                )
                 await session.flush()
         except IntegrityError:
             await query.answer(
@@ -200,7 +203,7 @@ async def add_channel_from_text(
     parts = text.strip().split()
     if not parts:
         await update.message.reply_text(
-            f"{P.EXCLAMATION} Пришлите username или ссылку на Telegram-канал."
+            f"{P.EXCLAMATION} Пришлите username канала (например, @freelance_orders)."
         )
         return
     username = parts[0]
@@ -229,7 +232,9 @@ async def add_channel_from_text(
             )
         )
         channels = list(result.scalars().all())
-        existing = {str(c.settings.get("channel", "")).casefold() for c in channels}
+        existing = {
+            str(c.settings.get("channel", "")).casefold() for c in channels
+        }
         if username.casefold() in existing:
             await update.message.reply_text(f"{P.WARNING} Этот канал уже подключён.")
             return
@@ -253,10 +258,6 @@ async def add_channel_from_text(
             await session.rollback()
             await update.message.reply_text(f"{P.WARNING} Этот канал уже подключён.")
             return
-    # E-1: clear the pending channel-add state only on success — validation
-    # failures above return without clearing it, so the user's corrected reply
-    # is still consumed by the channel-add flow (router uses .get(), not .pop()).
-    pending(context).pop("v2_add_channel", None)
     await update.message.reply_text(
         f"{E.CHECK} Канал {esc(username)} подключён", parse_mode="HTML"
     )

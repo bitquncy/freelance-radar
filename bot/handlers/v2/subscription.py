@@ -24,7 +24,7 @@ from core.models import (
     User,
     utcnow,
 )
-from emoji_config import E, P, primary_button, success_button
+from emoji_config import E, P, neutral_button, success_button
 
 PRICE = tariffs.PRIMARY_PRICE_RUB
 
@@ -63,7 +63,7 @@ def _tariff_keyboard(active: bool = False) -> InlineKeyboardMarkup:
                 )
             ],
             [
-                primary_button("В меню", icon=P.BACK, callback_data="v2:menu")
+                neutral_button("В меню", icon=P.BACK, callback_data="v2:menu")
             ],
         ]
     )
